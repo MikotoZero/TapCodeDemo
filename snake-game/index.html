@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>贪吃蛇小游戏</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .game-container {
+        text-align: center;
+      }
+      .game-info {
+        color: #fff;
+        margin-bottom: 10px;
+      }
+      .score {
+        font-size: 24px;
+        font-weight: bold;
+      }
+      .controls {
+        color: #fff;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      .game-over {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        display: none;
+        z-index: 1000;
+      }
+      .restart-btn {
+        margin-top: 10px;
+        padding: 10px 20px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .restart-btn:hover {
+        background: #45a049;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container">
+      <div class="game-info">
+        <div class="score">得分: <span id="score">0</span></div>
+      </div>
+      <div id="game-canvas"></div>
+      <div class="controls">
+        使用 WASD 或方向键控制蛇的移动<br>
+        手机用户可以滑动屏幕控制
+      </div>
+    </div>
+    
+    <div class="game-over" id="game-over">
+      <h2>游戏结束!</h2>
+      <p>最终得分: <span id="final-score">0</span></p>
+      <button class="restart-btn" onclick="game.restart()">重新开始</button>
+    </div>
+    
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
