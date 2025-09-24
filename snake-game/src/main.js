@@ -255,6 +255,24 @@ class SnakeGame {
   async reportGameScore() {
     try {
       if (tapTapLogin.getLoginStatus()) {
+        // 显示分数提交状态
+        showScoreSubmitStatus('正在提交分数...')
+        
+        // 提交分数到排行榜
+        const result = await tapTapLogin.submitScore(this.score, 'snake')
+        
+        if (result.success) {
+          showScoreSubmitStatus(`分数提交成功！当前排名: ${result.rank}`, 'success')
+        } else {
+          showScoreSubmitStatus(result.message || '分数提交失败', 'error')
+        }
+        
+        // 隐藏状态提示
+        setTimeout(() => {
+          hideScoreSubmitStatus()
+        }, 3000)
+        
+        // 同时进行数据上报
         await tapTapLogin.reportGameData({
           game: 'snake',
           score: this.score,
@@ -264,6 +282,10 @@ class SnakeGame {
       }
     } catch (error) {
       console.error('上报游戏数据失败:', error)
+      showScoreSubmitStatus('上报失败: ' + error.message, 'error')
+      setTimeout(() => {
+        hideScoreSubmitStatus()
+      }, 3000)
     }
   }
   
@@ -381,9 +403,218 @@ async function startGame() {
   }
 }
 
+// 排行榜相关函数
+async function showLeaderboard() {
+  const overlay = document.getElementById('leaderboard-overlay')
+  const content = document.getElementById('leaderboard-content')
+  const userRankInfo = document.getElementById('user-rank-info')
+  const userRankDetails = document.getElementById('user-rank-details')
+  
+  // 显示排行榜弹窗
+  overlay.style.display = 'flex'
+  
+  // 重置内容为加载状态
+  content.innerHTML = `
+    <div class="leaderboard-loading">
+      <div class="loading-spinner"></div>
+      正在加载排行榜...
+    </div>
+  `
+  
+  try {
+    // 如果用户已登录，显示用户排名信息
+    if (tapTapLogin.getLoginStatus()) {
+      userRankInfo.classList.remove('hidden')
+      userRankDetails.textContent = '加载中...'
+      
+      // 获取用户排名
+      const userRank = await tapTapLogin.getUserRank('snake')
+      if (userRank.success) {
+        userRankDetails.textContent = `第 ${userRank.rank} 名 / ${userRank.totalPlayers} 人 (前 ${userRank.percentile}%)`
+      } else {
+        userRankDetails.textContent = userRank.message || '暂无排名数据'
+        console.warn('获取用户排名失败:', userRank.message)
+      }
+    } else {
+      userRankInfo.classList.add('hidden')
+    }
+    
+    // 获取排行榜数据
+    const leaderboardResult = await tapTapLogin.getLeaderboard('snake', 50)
+    
+    if (leaderboardResult.success && leaderboardResult.leaderboard.length > 0) {
+      // 渲染排行榜列表
+      const listHTML = leaderboardResult.leaderboard.map(item => {
+        const timeAgo = formatTimeAgo(item.timestamp)
+        const rankClass = item.rank <= 3 ? 'top-3' : ''
+        const userClass = item.isCurrentUser ? 'current-user' : ''
+        
+        return `
+          <li class="leaderboard-item ${userClass}">
+            <div class="leaderboard-rank ${rankClass}">${item.rank}</div>
+            <img class="leaderboard-avatar" src="${item.avatar}" alt="头像" onerror="this.src='https://via.placeholder.com/40x40/cccccc/ffffff?text=?'">
+            <div class="leaderboard-info">
+              <div class="leaderboard-nickname">${item.nickname}${item.isCurrentUser ? ' (我)' : ''}</div>
+              <div class="leaderboard-time">${timeAgo}</div>
+            </div>
+            <div class="leaderboard-score">${item.score}</div>
+          </li>
+        `
+      }).join('')
+      
+      // 添加原生排行榜按钮（如果支持）
+      const nativeButtonHTML = tapTapLogin.leaderboardManager ? `
+        <div class="native-leaderboard-section">
+          <button id="open-native-leaderboard" class="native-leaderboard-btn">
+            📈 打开TapTap原生排行榜
+          </button>
+        </div>
+      ` : ''
+      
+      content.innerHTML = `
+        ${nativeButtonHTML}
+        <ul class="leaderboard-list">${listHTML}</ul>
+      `
+      
+      // 绑定原生排行榜按钮事件
+      const nativeBtn = document.getElementById('open-native-leaderboard')
+      if (nativeBtn) {
+        nativeBtn.addEventListener('click', openNativeLeaderboard)
+      }
+    } else {
+      // 显示错误信息或空数据提示
+      const errorMessage = leaderboardResult.message || '暂无排行榜数据'
+      const isNetworkError = errorMessage.includes('网络') || errorMessage.includes('连接')
+      
+      content.innerHTML = `
+        <div class="leaderboard-error">
+          <div class="error-icon">${isNetworkError ? '🌐' : '📊'}</div>
+          <div class="error-message">${errorMessage}</div>
+          <div class="error-actions">
+            <button onclick="refreshLeaderboard()" class="retry-btn">重试</button>
+            ${tapTapLogin.leaderboardManager ? '<button onclick="openNativeLeaderboard()" class="native-btn">打开原生排行榜</button>' : ''}
+          </div>
+        </div>
+      `
+    }
+  } catch (error) {
+    console.error('加载排行榜失败:', error)
+    content.innerHTML = `
+      <div class="leaderboard-error">
+        <div class="error-icon">⚠️</div>
+        <div class="error-message">加载排行榜失败: ${error.message}</div>
+        <div class="error-actions">
+          <button onclick="refreshLeaderboard()" class="retry-btn">重试</button>
+        </div>
+      </div>
+    `
+  }
+}
+
+// 打开TapTap原生排行榜
+async function openNativeLeaderboard() {
+  try {
+    showMessage('正在打开TapTap原生排行榜...')
+    const result = await tapTapLogin.openNativeLeaderboard('snake')
+    
+    if (result.success) {
+      // 关闭当前排行榜弹窗
+      hideLeaderboard()
+      showMessage('TapTap排行榜已打开', 'success')
+    } else {
+      showMessage(result.message || '打开排行榜失败', 'error')
+    }
+  } catch (error) {
+    console.error('打开原生排行榜失败:', error)
+    showMessage('打开排行榜失败: ' + error.message, 'error')
+  }
+}
+
+function hideLeaderboard() {
+  document.getElementById('leaderboard-overlay').style.display = 'none'
+}
+
+async function refreshLeaderboard() {
+  await showLeaderboard() // 重新加载排行榜数据
+}
+
+function showScoreSubmitStatus(message, type = 'loading') {
+  const statusEl = document.getElementById('score-submit-status')
+  const messageEl = document.getElementById('score-submit-message')
+  
+  messageEl.textContent = message
+  statusEl.style.display = 'block'
+  
+  // 根据类型设置样式
+  if (type === 'success') {
+    statusEl.style.background = 'rgba(76, 175, 80, 0.9)'
+  } else if (type === 'error') {
+    statusEl.style.background = 'rgba(244, 67, 54, 0.9)'
+  } else {
+    statusEl.style.background = 'rgba(0, 0, 0, 0.8)'
+  }
+}
+
+function hideScoreSubmitStatus() {
+  document.getElementById('score-submit-status').style.display = 'none'
+}
+
+// 格式化时间显示
+function formatTimeAgo(timestamp) {
+  const now = Date.now()
+  const diff = now - timestamp
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+  
+  if (days > 0) {
+    return `${days}天前`
+  } else if (hours > 0) {
+    return `${hours}小时前`
+  } else if (minutes > 0) {
+    return `${minutes}分钟前`
+  } else {
+    return '刚刚'
+  }
+}
+
+// 显示消息提示
+function showMessage(message, type = 'info', duration = 3000) {
+  // 移除现有的提示
+  const existingToast = document.querySelector('.message-toast')
+  if (existingToast) {
+    existingToast.remove()
+  }
+
+  // 创建新的提示
+  const toast = document.createElement('div')
+  toast.className = `message-toast ${type}`
+  toast.textContent = message
+
+  // 添加到页面
+  document.body.appendChild(toast)
+
+  // 自动移除
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.style.animation = 'slideOutRight 0.3s ease'
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.parentNode.removeChild(toast)
+        }
+      }, 300)
+    }
+  }, duration)
+}
+
 // 暴露全局函数供HTML调用
 window.enterGame = enterGame
 window.skipLogin = skipLogin
+window.showLeaderboard = showLeaderboard
+window.hideLeaderboard = hideLeaderboard
+window.refreshLeaderboard = refreshLeaderboard
+window.openNativeLeaderboard = openNativeLeaderboard
+window.showMessage = showMessage
 
 // 页面加载完成后自动开始TapTap登录流程
 document.addEventListener('DOMContentLoaded', () => {

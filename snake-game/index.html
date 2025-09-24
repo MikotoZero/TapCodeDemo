@@ -191,6 +191,347 @@
       .hidden {
         display: none !important;
       }
+
+      /* 排行榜样式 */
+      .leaderboard-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+      }
+
+      .leaderboard-container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 15px;
+        max-width: 450px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .leaderboard-header {
+        text-align: center;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 15px;
+      }
+
+      .leaderboard-title {
+        color: #333;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .leaderboard-subtitle {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .leaderboard-loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .leaderboard-error {
+        text-align: center;
+        padding: 20px;
+        color: #e74c3c;
+        background: #ffeaea;
+        border-radius: 8px;
+        margin: 10px 0;
+      }
+
+      .leaderboard-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .leaderboard-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 8px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        transition: background 0.2s;
+      }
+
+      .leaderboard-item:hover {
+        background: #f0f0f0;
+      }
+
+      .leaderboard-item.current-user {
+        background: #e8f5e8;
+        border: 2px solid #4CAF50;
+      }
+
+      .leaderboard-rank {
+        font-weight: bold;
+        font-size: 18px;
+        color: #333;
+        min-width: 40px;
+        text-align: center;
+      }
+
+      .leaderboard-rank.top-3 {
+        color: #ff6b35;
+      }
+
+      .leaderboard-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 0 12px;
+        object-fit: cover;
+      }
+
+      .leaderboard-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .leaderboard-nickname {
+        font-weight: bold;
+        color: #333;
+        font-size: 16px;
+        margin-bottom: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .leaderboard-time {
+        color: #666;
+        font-size: 12px;
+      }
+
+      .leaderboard-score {
+        font-weight: bold;
+        color: #4CAF50;
+        font-size: 16px;
+        text-align: right;
+        min-width: 60px;
+      }
+
+      .leaderboard-buttons {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+      }
+
+      .leaderboard-refresh-btn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        margin-right: 10px;
+        transition: background 0.3s;
+      }
+
+      .leaderboard-refresh-btn:hover {
+        background: #45a049;
+      }
+
+      .leaderboard-close-btn {
+        background: #666;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .leaderboard-close-btn:hover {
+        background: #555;
+      }
+
+      .leaderboard-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        z-index: 100;
+        transition: background 0.3s;
+      }
+
+      .leaderboard-btn:hover {
+        background: #45a049;
+      }
+
+      .score-submit-status {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        text-align: center;
+        z-index: 4000;
+        display: none;
+      }
+
+      .user-rank-info {
+        background: #e3f2fd;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        text-align: center;
+        border-left: 4px solid #2196F3;
+      }
+
+      .user-rank-title {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .user-rank-details {
+        font-size: 16px;
+        color: #333;
+        font-weight: bold;
+      }
+
+      /* 原生排行榜按钮样式 */
+      .native-leaderboard-section {
+        text-align: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .native-leaderboard-btn, .native-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .native-leaderboard-btn:hover, .native-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .native-leaderboard-btn:active, .native-btn:active {
+        transform: translateY(0);
+      }
+
+      /* 错误状态样式增强 */
+      .leaderboard-error {
+        text-align: center;
+        padding: 40px 20px;
+        color: #999;
+      }
+
+      .error-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+        opacity: 0.6;
+      }
+
+      .error-message {
+        font-size: 16px;
+        margin-bottom: 24px;
+        line-height: 1.5;
+      }
+
+      .error-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .retry-btn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .retry-btn:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+      }
+
+      /* 消息提示样式增强 */
+      .message-toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        z-index: 10000;
+        animation: slideInRight 0.3s ease;
+        max-width: 300px;
+      }
+
+      .message-toast.success {
+        background: rgba(76, 175, 80, 0.9);
+      }
+
+      .message-toast.error {
+        background: rgba(244, 67, 54, 0.9);
+      }
+
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideOutRight {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -224,6 +565,9 @@
 
     <!-- 游戏主界面 -->
     <div class="game-container" id="game-main" style="display: none;">
+      <!-- 排行榜按钮 -->
+      <button class="leaderboard-btn" id="leaderboard-btn" onclick="showLeaderboard()">排行榜</button>
+      
       <div class="game-info">
         <div class="score">得分: <span id="score">0</span></div>
         <div id="player-info" class="hidden" style="color: #ccc; font-size: 12px; margin-top: 5px;">
@@ -241,6 +585,42 @@
       <h2>游戏结束!</h2>
       <p>最终得分: <span id="final-score">0</span></p>
       <button class="restart-btn" onclick="game.restart()">重新开始</button>
+      <button class="restart-btn" onclick="showLeaderboard()" style="margin-left: 10px; background: #2196F3;">查看排行榜</button>
+    </div>
+
+    <!-- 排行榜弹窗 -->
+    <div class="leaderboard-overlay" id="leaderboard-overlay">
+      <div class="leaderboard-container">
+        <div class="leaderboard-header">
+          <div class="leaderboard-title">TapTap排行榜</div>
+          <div class="leaderboard-subtitle">贪吃蛇 - 全球排名</div>
+        </div>
+
+        <!-- 用户排名信息 -->
+        <div id="user-rank-info" class="user-rank-info hidden">
+          <div class="user-rank-title">我的排名</div>
+          <div id="user-rank-details" class="user-rank-details">加载中...</div>
+        </div>
+
+        <!-- 排行榜内容 -->
+        <div id="leaderboard-content">
+          <div class="leaderboard-loading">
+            <div class="loading-spinner"></div>
+            正在加载排行榜...
+          </div>
+        </div>
+
+        <!-- 排行榜按钮 -->
+        <div class="leaderboard-buttons">
+          <button class="leaderboard-refresh-btn" onclick="refreshLeaderboard()">刷新</button>
+          <button class="leaderboard-close-btn" onclick="hideLeaderboard()">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分数提交状态 -->
+    <div class="score-submit-status" id="score-submit-status">
+      <div id="score-submit-message">正在提交分数...</div>
     </div>
     
     <script type="module" src="/src/main.js"></script>
